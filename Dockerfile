@@ -1,7 +1,7 @@
 # Stage 1: Verify and extract Bisq's upstream Debian package
 FROM ubuntu:jammy AS bisq-builder
 
-ARG BISQ_VERSION=1.10.12
+ARG BISQ_VERSION=1.10.13
 ARG BISQ_PGP_KEY=B493319106CC3D1F252E19CBF806F422E222AA02
 
 RUN apt-get update && \
