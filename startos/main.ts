@@ -34,12 +34,14 @@ export const main = sdk.setupMain(async ({ effects }) => {
   // Resolve it reactively so installing Bitcoin later or moving the binding
   // heals Bisq without restarts for routine Bitcoin updates.
   const bitcoinPeerAddress = localOnly
-    ? await getBitcoinPeerBridgeAddress(effects)
+    ? await getBitcoinPeerBridgeAddress(effects).const()
     : null
 
   if (localOnly && !bitcoinPeerAddress) {
     throw new Error(
-      'Local Bitcoin node mode is enabled, but the Bitcoin peer interface is unavailable. Start Bitcoin or enable Bisq network fallback.',
+      i18n(
+        'The local Bitcoin peer interface is unavailable. Install or update Bitcoin, or select Bisq network fallback in Configure Bitcoin Connection.',
+      ),
     )
   }
 

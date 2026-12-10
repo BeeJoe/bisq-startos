@@ -133,13 +133,13 @@ Bisq's own outbound Tor connections are made by Bisq, not by StartOS, and are un
 
 ## Installation and First-Run Flow
 
-Install seeds an empty `store.json` and raises a `critical` task to set the desktop password. There is no default credential, so nothing can be reached until that task is done.
+Install seeds `store.json` and raises two critical tasks: **Set your admin password** and **Choose how Bisq connects to Bitcoin before starting**. The second opens **Configure Bitcoin Connection**. It accepts local-only mode once Bitcoin exposes its private peer interface, or fallback mode when the user explicitly selects it.
 
 Startup then runs in two steps. A oneshot checks that Bitcoin's peer listener is actually reachable — polling for roughly a minute in local-only mode, and doing nothing at all in fallback mode — and the desktop daemon only starts if it succeeds. **Local-only mode fails closed:** if your node cannot be reached, Bisq refuses to start rather than quietly falling back to strangers' Bitcoin peers.
 
 Once the desktop opens, Bisq's own first-run wizard runs inside it. The first connection to the P2P trading network takes several minutes and is not something the package can shorten.
 
-The recommended order is therefore: install and sync Bitcoin, accept the bloom-filter task, install Bisq, run Set Admin Password, then start.
+For local-only setup, install Bitcoin, complete both Bisq setup tasks, then enable Bloom filters from the task on Bitcoin's page. Start Bitcoin before starting Bisq.
 
 ## Actions
 
@@ -175,16 +175,15 @@ Keeps Tor isolation enabled by default and provides the upstream recovery switch
 
 ## Tasks
 
-Two, and one of them appears on a **different service's** page.
+| Task                                                | Severity   | Raised when                                            | Cleared when                              |
+| --------------------------------------------------- | ---------- | ------------------------------------------------------ | ----------------------------------------- |
+| Set your admin password                             | `critical` | At install                                             | Set Admin Password runs                   |
+| Choose how Bisq connects to Bitcoin before starting | `critical` | At install                                             | Configure Bitcoin Connection saves a mode |
+| Enable bloom filters                                | `critical` | While in local-only mode and Bitcoin lacks the setting | Bitcoin's config is changed to match      |
 
-| Task                    | Severity   | Raised when                                            | Cleared when                         |
-| ----------------------- | ---------- | ------------------------------------------------------ | ------------------------------------ |
-| Set your admin password | `critical` | At install                                             | Set Admin Password runs              |
-| Enable bloom filters    | `critical` | While in local-only mode and Bitcoin lacks the setting | Bitcoin's config is changed to match |
+The password and connection tasks are raised only on fresh installs. Upgrades and restores use the settings in `store.json`.
 
-The first is raised on install only, so a restore does not re-prompt for a password that came back with the backup.
-
-The second is a **dependency task**: it is created against Bitcoin's `autoconfig` action, so the user sees it on **Bitcoin's** page with no indication there that Bisq asked for it. It is declared `once: false`, which means it comes back if the setting is ever turned off again — it is a standing requirement, not a one-time setup step. Switching to fallback mode hides it and stops it blocking anything; switching back brings it back.
+The Bloom filter task appears on **Bitcoin's** page and returns if Bloom filters are turned off while Bisq is in local-only mode. Switching to fallback hides the task.
 
 `critical` blocks the service it belongs to from starting and suspends the ordinary controls.
 
